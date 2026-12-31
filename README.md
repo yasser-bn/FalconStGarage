@@ -2,6 +2,8 @@
 
 An open-source website template for car repair garages, in English and Arabic. Falcon Street Garage and its details are fictional: replace them with your own.
 
+**[See the live demo](https://yasser-bn.github.io/FalconStGarage/)**
+
 Drivers pick what their car is doing, see whether it is safe to drive, and send the result to the garage on WhatsApp.
 
 ![The warning-sign checker saying "Do not drive it" after a soft brake pedal is picked](docs/images/checker-en.png)
@@ -56,6 +58,12 @@ SITE_URL=https://your-garage.example npm run build
 Upload `dist/` to any static host. `vercel.json` is included for Vercel, and Google reviews need its serverless functions.
 
 Without `SITE_URL` every page is marked `noindex`, so previews stay out of search results. With it, the build stops if demo details are still in the config.
+
+### GitHub Pages
+
+`.github/workflows/pages.yml` tests, builds and publishes the site on every push to `main`. In your repository, open **Settings → Pages**, choose **GitHub Actions** as the source, then run the workflow once from the **Actions** tab. It works out the folder in the address (`BASE_PATH`) by itself.
+
+For any other host that serves the site from a folder, set it yourself: `BASE_PATH=/garage npm run build`.
 
 ## Commands
 
