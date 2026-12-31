@@ -1,3 +1,5 @@
+import { withBase } from "../lib/base.js";
+
 /**
  * The home page scene photographs. `phone` is the part of the original that
  * stays in view on a narrow, upright screen: [width, height, left, top].
@@ -18,11 +20,11 @@ export const homeWidths = (name) => {
   return [...new Set([800, 1280, 1920, width].filter((size) => size <= width))];
 };
 
-const homeSet = (name, widths) => widths.map((width) => `/images/home/${name}-${width}.webp ${width}w`).join(", ");
+const homeSet = (name, widths) => widths.map((width) => `${withBase(`/images/home/${name}-${width}.webp`)} ${width}w`).join(", ");
 
 export function homePhoto(name) {
   return {
-    src: `/images/home/${name}-1280.webp`,
+    src: withBase(`/images/home/${name}-1280.webp`),
     srcSet: homeSet(name, homeWidths(name)),
     sources: [{ media: UPRIGHT, srcSet: homeSet(`${name}-phone`, HOME_PHOTOS[name].phone.widths), sizes: "100vw" }],
   };
@@ -53,14 +55,14 @@ export const serviceWidths = (slug) => {
 };
 export const tileWidths = (slug) => [400, Math.min(800, SERVICE_PHOTOS[slug].tile[0])];
 
-const serviceSet = (name, widths) => widths.map((width) => `/images/home/services/${name}-${width}.webp ${width}w`).join(", ");
+const serviceSet = (name, widths) => widths.map((width) => `${withBase(`/images/home/services/${name}-${width}.webp`)} ${width}w`).join(", ");
 
 /** The large photograph. Its drawn width follows the screen's height, so `sizes` does too. */
 export function serviceShot(slug) {
   const { width, height, zoom } = SERVICE_PHOTOS[slug];
   const widths = serviceWidths(slug);
   return {
-    src: `/images/home/services/${slug}-${widths[0]}.webp`,
+    src: withBase(`/images/home/services/${slug}-${widths[0]}.webp`),
     srcSet: serviceSet(slug, widths),
     sizes: `calc(${zoom} * max(65vw, ${Math.round((100 * width) / height)}vh))`,
   };
@@ -68,7 +70,7 @@ export function serviceShot(slug) {
 
 export function serviceTile(slug) {
   const widths = tileWidths(slug);
-  return { src: `/images/home/services/${slug}-tile-${widths[0]}.webp`, srcSet: serviceSet(`${slug}-tile`, widths) };
+  return { src: withBase(`/images/home/services/${slug}-tile-${widths[0]}.webp`), srcSet: serviceSet(`${slug}-tile`, widths) };
 }
 
 /** A page opening's photograph from a home scene. The home page mirrors found and keys in Arabic, so pages may too. */

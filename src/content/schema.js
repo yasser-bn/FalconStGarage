@@ -1,11 +1,12 @@
 import { BUSINESS, CONFIG, HAS_MAP, MAIN_TEL, MAPS_URL, PHONES, SERVICES } from "./copy";
 import { schemaHours } from "../lib/hours";
+import { withBase } from "../lib/base";
 import { absoluteUrl } from "../lib/siteOrigin";
 
 /** Serialises structured data so no copy can close the script tag. */
 export const jsonLd = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 
-export const businessId = () => absoluteUrl("/#business");
+export const businessId = () => absoluteUrl(withBase("/#business"));
 
 export function businessNode(lang = "en") {
   const other = lang === "ar" ? "en" : "ar";
@@ -14,11 +15,11 @@ export function businessNode(lang = "en") {
     "@id": businessId(),
     name: BUSINESS[lang],
     alternateName: BUSINESS[other],
-    url: absoluteUrl("/"),
+    url: absoluteUrl(withBase("/")),
     telephone: MAIN_TEL,
     contactPoint: PHONES.map(({ tel }) => ({ "@type": "ContactPoint", telephone: tel, contactType: "customer service", availableLanguage: ["en", "ar"] })),
     knowsLanguage: ["en", "ar"],
-    image: absoluteUrl("/images/og.jpg"),
+    image: absoluteUrl(withBase("/images/og.jpg")),
     ...(MAPS_URL && { hasMap: MAPS_URL }),
     ...(HAS_MAP && { geo: { "@type": "GeoCoordinates", latitude: CONFIG.location.lat, longitude: CONFIG.location.lng } }),
     address: { "@type": "PostalAddress", streetAddress: CONFIG.area[lang], addressLocality: CONFIG.city[lang], addressCountry: CONFIG.countryCode },
@@ -36,7 +37,7 @@ export function siteGraph(lang = "en") {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": absoluteUrl("/#website"), url: absoluteUrl("/"), name: BUSINESS[lang], publisher: { "@id": businessId() } },
+      { "@type": "WebSite", "@id": absoluteUrl(withBase("/#website")), url: absoluteUrl(withBase("/")), name: BUSINESS[lang], publisher: { "@id": businessId() } },
       businessNode(lang),
     ],
   };

@@ -4,7 +4,8 @@ import { chromium } from "playwright";
 import config from "../site.config.js";
 import { CHECKER_COPY, SYMPTOMS } from "../src/content/symptoms.js";
 import { SERVICE_PHOTOS } from "../src/content/photos.js";
-import { allRoutes, servicePath } from "../src/lib/routes.js";
+import { withBase } from "../src/lib/base.js";
+import { allRoutes, homePath, pagePath, parseRoute, servicePath } from "../src/lib/routes.js";
 import { HOLD_MS, MOVE_MS, QUIET_MS } from "../src/lib/sceneSteps.js";
 import { pool, withSite } from "./lib-preview.mjs";
 
@@ -75,7 +76,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
     };
 
     // Every page, both sizes: loads, right language, no errors, no sideways scroll, accessible.
-    const jobs = [...allRoutes(), "/404.html"].flatMap((route) => [{ route, width: 1280 }, { route, width: 390 }]);
+    const jobs = [...allRoutes(), withBase("/404.html")].flatMap((route) => [{ route, width: 1280 }, { route, width: 390 }]);
     await pool(jobs, async ({ route, width }) => {
       const at = `${route} at ${width}px`;
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
@@ -84,7 +85,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
       page.on("console", (message) => { if (message.type() === "error") problems.push(`${at}: ${message.text()}`); });
       const response = await page.goto(new URL(route, base).href, { waitUntil: "load" });
       await page.waitForTimeout(150);
-      const isAr = route.startsWith("/ar/");
+      const isAr = parseRoute(route).lang === "ar";
       check(response.ok(), `${at}: status ${response.status()}`);
       const html = page.locator("html");
       check(await html.getAttribute("lang") === (isAr ? "ar" : "en") && await html.getAttribute("dir") === (isAr ? "rtl" : "ltr"), `${at}: wrong lang or dir`);
@@ -95,7 +96,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
 
       // Only the real photographs, in every address the page can ask for, and none broken.
       const addresses = await page.evaluate(() => [...document.querySelectorAll("img, source, link[rel='preload'][as='image']")].flatMap((node) => [node.getAttribute("src"), ...["srcset", "imagesrcset"].flatMap((name) => (node.getAttribute(name) || "").split(",").map((part) => part.trim().split(/\s+/)[0]))]).filter(Boolean));
-      for (const url of new Set(addresses)) check(url.startsWith("/images/home/") && await photograph(url), `${at}: ${url} is not a working home photograph`);
+      for (const url of new Set(addresses)) check(url.startsWith(withBase("/images/home/")) && await photograph(url), `${at}: ${url} is not a working home photograph`);
       const broken = await page.evaluate(() => Promise.all([...document.images].filter((image) => image.getAttribute("src")).map((image) => {
         image.loading = "eager";
         return image.decode().then(() => null, () => image.getAttribute("src"));
@@ -124,7 +125,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
     for (const lang of ["en", "ar"]) {
       const t = CHECKER_COPY[lang];
       const page = await browser.newPage();
-      await page.goto(new URL(lang === "ar" ? "/ar/check/" : "/check/", base).href);
+      await page.goto(new URL(pagePath(lang, "check"), base).href);
       const verdict = page.locator(".ws-check-verdict h3");
       for (const [id, level] of [["ac-warm", "plan"], ["pulls", "soon"], ["soft-pedal", "stop"]]) {
         await page.locator(`.ws-check input[value="${id}"]`).check();
@@ -138,7 +139,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
 
     // On a phone the options are taller than the screen, so the verdict must follow.
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await phone.goto(new URL("/check/", base).href);
+    await phone.goto(new URL(pagePath("en", "check"), base).href);
     await phone.locator('.ws-check input[value="oil-light"]').check();
     const peek = await phone.locator(".ws-check-peek").boundingBox();
     check(peek && peek.y >= 0 && peek.y + peek.height <= 844 - 56, "Phone checker: the verdict is not visible after picking the first sign");
@@ -146,7 +147,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
 
     // The three signs on the home page arrive at the checker already picked.
     for (const lang of ["en", "ar"]) {
-      const home = lang === "ar" ? "/ar/" : "/";
+      const home = homePath(lang);
       for (const [id, level] of [["oil-light", "stop"], ["engine-light", "soon"], ["service-due", "plan"]]) {
         const page = await browser.newPage();
         await page.goto(new URL(home, base).href);
@@ -172,7 +173,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
     }
 
     for (const lang of ["en", "ar"]) {
-      const home = lang === "ar" ? "/ar/" : "/";
+      const home = homePath(lang);
       const url = new URL(home, base).href;
 
       // Reduced motion: the still page, nothing running and no held scenes.
@@ -238,7 +239,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
     // The checker hands its signs to the enquiry form, and a "stop" verdict travels with them.
     for (const lang of ["en", "ar"]) {
       const t = CHECKER_COPY[lang];
-      const home = lang === "ar" ? "/ar/" : "/";
+      const home = homePath(lang);
       for (const [ids, stop] of [[["soft-pedal", "ac-warm"], true], [["pulls", "ac-warm"], false]]) {
         const at = `${lang} handover (${ids[0]})`;
         const page = await browser.newPage();
@@ -328,7 +329,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
       return max;
     }, png.toString("base64"));
     for (const lang of ["en", "ar"]) {
-      const url = new URL(lang === "ar" ? "/ar/" : "/", base).href;
+      const url = new URL(homePath(lang), base).href;
       for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720]]) {
         const page = await browser.newPage({ viewport: { width, height } });
         await page.goto(url, { waitUntil: "load" });
@@ -420,7 +421,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
 
     // One gesture, one scene: real wheel and key input.
     for (const lang of ["en", "ar"]) {
-      const url = new URL(lang === "ar" ? "/ar/" : "/", base).href;
+      const url = new URL(homePath(lang), base).href;
       const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
       const at = `${lang} home steps`;
       const open = async () => {
@@ -616,7 +617,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
 
     // Services, with a mouse on a wide screen: each name brings its own line and photograph.
     for (const lang of ["en", "ar"]) {
-      const url = new URL(lang === "ar" ? "/ar/#services" : "/#services", base).href;
+      const url = new URL(`${homePath(lang)}#services`, base).href;
       const slugs = SERVICE_SLUGS;
       for (const [width, height] of [[1366, 768], [1280, 720], [1366, 641], [1280, 580]]) {
         const at = `${lang} services at ${width}x${height}`;
@@ -718,7 +719,7 @@ await withSite(process.env.VERIFY_URL, async (base) => {
     for (const lang of ["en", "ar"]) {
       for (const [width, height] of [[320, 640], [360, 640], [390, 664], [320, 690], [360, 690], [360, 740], [390, 844]]) {
         const page = await browser.newPage({ viewport: { width, height } });
-        await page.goto(new URL(lang === "ar" ? "/ar/" : "/", base).href);
+        await page.goto(new URL(homePath(lang), base).href);
         await page.waitForTimeout(200);
         const clear = await page.evaluate(() => {
           const line = document.querySelector(".opening-status").getBoundingClientRect();
@@ -730,11 +731,11 @@ await withSite(process.env.VERIFY_URL, async (base) => {
     }
 
     const page = await browser.newPage();
-    await page.goto(new URL("/?service=brake-repairs#quote", base).href);
+    await page.goto(new URL(withBase("/?service=brake-repairs#quote"), base).href);
     await page.waitForTimeout(150);
     check(await page.locator("#quote select[name='service']").inputValue() === "brake-repairs", "Service link did not preselect the enquiry form");
     check(await page.locator("#quote details").evaluate((node) => node.open), "Service link did not open the car details");
-    await page.goto(new URL("/no-such-page/", base).href);
+    await page.goto(new URL(withBase("/no-such-page/"), base).href);
     check(await page.getByText("Page not found").count() > 0, "Unknown address did not show the 404 page");
   } finally {
     await browser.close();

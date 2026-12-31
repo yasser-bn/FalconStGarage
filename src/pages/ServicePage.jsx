@@ -9,7 +9,7 @@ import { openingShot, serviceTile } from "../content/photos";
 import { businessId, jsonLd } from "../content/schema";
 import { SERVICE_DETAILS } from "../content/serviceDetails";
 import { track } from "../lib/analytics";
-import { pagePath, servicePath } from "../lib/routes";
+import { homePath, pagePath, servicePath } from "../lib/routes";
 import { absoluteUrl } from "../lib/siteOrigin";
 
 // The dashboard lamp a service's stop-driving advice names, where there is one.
@@ -56,7 +56,7 @@ export default function ServicePage({ lang, slug }) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Service", "@id": `${schemaPageUrl}#service`, name: title, serviceType: title, provider: { "@id": businessId() }, areaServed: { "@type": "City", name: CONFIG.city[lang] }, url: schemaPageUrl },
-      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: isAr ? "الرئيسية" : "Home", item: absoluteUrl(isAr ? "/ar/" : "/") }, { "@type": "ListItem", position: 2, name: title, item: schemaPageUrl }] },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: isAr ? "الرئيسية" : "Home", item: absoluteUrl(homePath(lang)) }, { "@type": "ListItem", position: 2, name: title, item: schemaPageUrl }] },
     ],
   };
   const actions = (placement) => (

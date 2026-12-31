@@ -2,6 +2,7 @@
 // and the social card to public/images/og.jpg.
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { withBase } from "../src/lib/base.js";
 import { pool, withSite } from "./lib-preview.mjs";
 
 const ROUTES = { home: "/", check: "/check/", service: "/services/brake-repairs/", contact: "/contact/" };
@@ -12,7 +13,7 @@ await withSite(process.env.SCREENSHOT_URL, async (base) => {
   const browser = await chromium.launch();
   const open = async (path, [width, height]) => {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
-    await page.goto(new URL(path, base).href, { waitUntil: "load" });
+    await page.goto(new URL(withBase(path), base).href, { waitUntil: "load" });
     // Bring lazy images into view before a full-page capture.
     await page.evaluate(async () => {
       for (const image of document.images) image.loading = "eager";

@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import App from "./App";
 import { BUSINESS, CONFIG } from "./content/copy";
 import { pageMeta } from "./lib/meta";
+import { withBase } from "./lib/base";
 import { alternatePath, parseRoute } from "./lib/routes";
 import { absoluteUrl, SITE_ORIGIN } from "./lib/siteOrigin";
 
@@ -20,7 +21,7 @@ export function render(pathname) {
     canonical: absolute(route.pathname),
     alternate: { en: absolute(lang === "en" ? route.pathname : other), ar: absolute(lang === "ar" ? route.pathname : other) },
     ogUrl: absolute(route.pathname),
-    ogImage: SITE_ORIGIN ? absoluteUrl("/images/og.jpg") : null,
+    ogImage: SITE_ORIGIN ? absoluteUrl(withBase("/images/og.jpg")) : null,
     noindex: !SITE_ORIGIN || !route.known,
   };
 }

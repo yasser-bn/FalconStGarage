@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
+import { withBase, withoutBase } from "../src/lib/base.js";
 import { homePhoto, UPRIGHT } from "../src/content/photos.js";
 import { allRoutes } from "../src/lib/routes.js";
 import { SITE_ORIGIN } from "../src/lib/siteOrigin.js";
@@ -18,7 +19,7 @@ function openingPreloads() {
 }
 
 function headTags(route, page) {
-  const isHome = route === "/" || route === "/ar/";
+  const isHome = withoutBase(route) === "/" || withoutBase(route) === "/ar/";
   return [
     `<title>${escape(page.title)}</title>`,
     named("description", page.description),
@@ -35,7 +36,7 @@ function headTags(route, page) {
     property("og:url", page.ogUrl),
     property("og:image", page.ogImage),
     named("twitter:card", "summary_large_image"),
-    ...FONTS[page.lang].map((font) => `<link rel="preload" href="/fonts/${font}.woff2" as="font" type="font/woff2" crossorigin />`),
+    ...FONTS[page.lang].map((font) => `<link rel="preload" href="${withBase(`/fonts/${font}.woff2`)}" as="font" type="font/woff2" crossorigin />`),
     ...(isHome ? openingPreloads() : []),
   ].filter(Boolean).join("\n    ");
 }
@@ -54,17 +55,18 @@ try {
   try {
     const { render } = await vite.ssrLoadModule("/src/entry-server.jsx");
     for (const route of routes) {
-      await mkdir(`dist${route}`, { recursive: true });
-      await writeFile(`dist${route}index.html`, renderDocument(template, route, render(route)));
+      const folder = `dist${withoutBase(route)}`;
+      await mkdir(folder, { recursive: true });
+      await writeFile(`${folder}index.html`, renderDocument(template, route, render(route)));
     }
-    await writeFile("dist/404.html", renderDocument(template, "/404/", render("/404/")));
+    await writeFile("dist/404.html", renderDocument(template, "/404/", render(withBase("/404/"))));
   } finally {
     await vite.close();
   }
 
   if (SITE_ORIGIN) {
     const robots = await readFile("dist/robots.txt", "utf8");
-    await writeFile("dist/robots.txt", `${robots.trim()}\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`);
+    await writeFile("dist/robots.txt", `${robots.trim()}\n\nSitemap: ${SITE_ORIGIN}${withBase("/sitemap.xml")}\n`);
     const urls = routes.map((route) => `  <url><loc>${SITE_ORIGIN}${route}</loc></url>`).join("\n");
     await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   } else {

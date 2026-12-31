@@ -1,3 +1,5 @@
+import { withBase, withoutBase } from "./base.js";
+
 export const SERVICE_SLUGS = [
   "oil-change",
   "brake-repairs",
@@ -28,20 +30,20 @@ function normalizePath(pathname = "/") {
 }
 
 export function homePath(lang = "en") {
-  return lang === "ar" ? "/ar/" : "/";
+  return withBase(lang === "ar" ? "/ar/" : "/");
 }
 
 export function pagePath(lang, page) {
   const path = ROUTES[page] || ROUTES.home;
-  return lang === "ar" ? `/ar${path}` : path;
+  return withBase(lang === "ar" ? `/ar${path}` : path);
 }
 
 export function servicePath(lang, slug) {
-  return `${lang === "ar" ? "/ar" : ""}/services/${slug}/`;
+  return withBase(`${lang === "ar" ? "/ar" : ""}/services/${slug}/`);
 }
 
 export function parseRoute(pathname = "/") {
-  const normalized = normalizePath(pathname);
+  const normalized = normalizePath(withoutBase(pathname));
   const isAr = normalized === "/ar/" || normalized.startsWith("/ar/");
   const localPath = isAr ? normalized.slice(3) || "/" : normalized;
   let pageType = "home";
@@ -61,7 +63,7 @@ export function parseRoute(pathname = "/") {
   }
 
   const known = pageType !== "unknown" && PAGE_TYPES.has(pageType) && (pageType !== "service" || SERVICE_SLUGS.includes(slug));
-  return { lang: isAr ? "ar" : "en", pageType, slug, known, pathname: normalized };
+  return { lang: isAr ? "ar" : "en", pageType, slug, known, pathname: withBase(normalized) };
 }
 
 export function alternatePath(pathname = "/") {
