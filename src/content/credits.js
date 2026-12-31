@@ -1,4 +1,4 @@
-/** Home page photographs, from the client's records. docs/PHOTO_CREDITS.md lists the same. */
+/** Home page photographs. docs/PHOTO_CREDITS.md lists the same. */
 const BW = { en: "Changed: black and white.", ar: "التعديل: أبيض وأسود." };
 const BURST = "Burst by Shopify";
 
