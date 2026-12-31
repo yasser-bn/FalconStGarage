@@ -1,0 +1,215 @@
+/* The home page: five full-screen photographs, then the enquiry form on plain black. */
+.site-home, .site-home .footer { background: var(--color-stage); }
+html:has(.site-home) { scroll-padding-top: 0; }
+
+.scene {
+  --scene-gutter: clamp(var(--gutter), 5.5vw, 88px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: max(640px, 100svh);
+  overflow: hidden;
+  background: var(--color-stage);
+}
+.scene-media { position: absolute; z-index: -1; inset: 0; max-width: var(--frame-max); margin-inline: auto; border-radius: 0; outline: 0; background: none; direction: ltr; }
+.scene-media img { position: absolute; inset: 0; }
+.scene-media::after { content: ""; position: absolute; inset: -1px; }
+/* Arabic mirrors the picture and its shade together. The dashboard and the services have numbers, so they stay. */
+[dir="rtl"] .scene:not(.scene-warning, .scene-services) .scene-media { transform: scaleX(-1); }
+
+.scene-text { padding-inline: var(--scene-gutter); padding-block: var(--space-3xl); }
+.scene h1, .scene h2 { font-size: clamp(2.375rem, 4.4vw, 4.25rem); line-height: 1; letter-spacing: -0.02em; }
+.scene h1 { max-width: 6.4em; font-size: clamp(2.875rem, 6vw, 5.75rem); }
+.scene :is(h1, h2):lang(ar) { line-height: 1.28; letter-spacing: 0; }
+.scene p { max-width: 25rem; margin-block-start: var(--space-lg); font-size: 1.125rem; }
+.scene .btn { margin-block-start: var(--space-xl); }
+.scene ul a { color: var(--color-on-ink); }
+.scene-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); margin-block-start: var(--space-xl); }
+.scene .scene-actions .btn { margin: 0; }
+/* Over a photograph the button is drawn in outline, so the photograph stays the brightest thing. It fills when pointed at. */
+.scene .btn-primary { background: transparent; color: var(--color-accent); }
+@media (hover: hover) { .scene .btn-primary:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); } }
+.scene .btn-primary:active { background: var(--color-accent-pressed); border-color: var(--color-accent-pressed); color: var(--color-accent-ink); }
+.scene-aside { display: inline-flex; align-items: center; min-height: 44px; font-weight: 400; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+/* Its line is held before the hours are known, so nothing moves when they arrive. */
+.opening-status { min-height: 1.5rem; margin-block-start: var(--space-sm); }
+.scene .opening-status .open-status[data-open] { display: block; font-size: var(--text-sm); font-weight: 400; line-height: 1.5rem; color: var(--color-ink-2); }
+/* The longest "closed" sentence takes two lines on the narrowest phones. */
+@media (max-width: 22.5rem) { .opening-status { min-height: 3rem; } }
+/* On short phones the line would sit under the call bar, so it stays away. The menu still has it. */
+@media (max-width: 40rem) and (max-height: 46rem) { .opening-status { display: none; } }
+
+.scene-opening img { inset: -6% 0 auto auto; width: auto; height: 116%; max-width: none; mask-image: linear-gradient(to right, transparent, #000 16%); }
+.scene-opening .scene-media::after {
+  background:
+    linear-gradient(to right, var(--color-stage) 24%, color-mix(in srgb, var(--color-stage) 80%, transparent) 42%, transparent 72%),
+    linear-gradient(to top, var(--color-stage), transparent 26%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-stage) 82%, transparent), color-mix(in srgb, var(--color-stage) 66%, transparent) 7%, transparent 20%);
+}
+
+.scene-found h2 { max-width: 8.5em; }
+.scene-found .scene-media::after { background: linear-gradient(to right, color-mix(in srgb, var(--color-stage) 94%, transparent) 6%, color-mix(in srgb, var(--color-stage) 64%, transparent) 32%, transparent 58%); }
+
+/* The services: a grid of photographs, each with its name and one line of help. */
+.scene-services .scene-media { display: none; }
+.scene-column { width: 100%; }
+.scene-services h2 { font-size: clamp(2.375rem, 3.8vw, 3.5rem); }
+.scene .scene-column p { max-width: none; margin-block-start: var(--space-xs); font-size: 1rem; color: var(--color-muted); }
+.scene-column ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-sm); margin-block-start: var(--space-lg); }
+.scene-column a { display: block; text-decoration: none; }
+.scene-column img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.service-name { display: block; margin-block-start: var(--space-xs); font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.375rem; line-height: 1.25; color: var(--color-on-ink); }
+.service-help { display: block; margin-block-start: var(--space-2xs); font-size: 0.9375rem; line-height: 1.45; color: var(--color-muted); }
+.scene-column a:focus-visible { outline-offset: 4px; }
+@media (min-width: 40.01rem) and (orientation: landscape) {
+  .scene-services { --scene-gutter: var(--gutter); }
+  .scene-services .scene-text { padding-block: var(--space-md); }
+  /* Two rows must fit the screen, so a short one gets smaller squares. */
+  .scene-column { max-width: max(44rem, calc((100svh - 19rem) * 2)); margin-inline: auto; }
+  .scene-column ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); margin-block-start: var(--space-md); }
+}
+
+/* With a mouse on a wide screen (RAIL in photos.js): a black rail of names, and the chosen
+   service's photograph from the rail to the far edge. */
+@media (scripting: enabled) and (hover: hover) and (min-width: 64.01rem) and (min-height: 560px), (scripting: enabled) and (hover: hover) and (min-width: 40.01rem) and (min-height: 560px) and (orientation: landscape) {
+  .scene-services { --scene-gutter: clamp(var(--gutter), 5.5vw, 112px); --rail: clamp(27rem, 35vw, 44rem); --name: clamp(2rem, min(5.1svh, 3.2vw), 3.375rem); }
+  .scene-services .scene-media { display: block; left: var(--rail); max-width: none; margin: 0; mask-image: none; container-type: size; }
+  [dir="rtl"] .scene-services .scene-media { left: 0; right: var(--rail); }
+  .scene-services .scene-text { width: var(--rail); max-width: none; margin: 0; padding-block: var(--space-xl); padding-inline: var(--scene-gutter) 0; }
+  .scene-column { max-width: none; margin: 0; }
+  .scene .scene-column p { font-size: 0.9375rem; }
+  .scene-services h2 { font-size: clamp(2.5rem, min(3.75vw, 6.3svh), 4rem); }
+  .scene-column ul { position: relative; display: block; --help: clamp(1.0625rem, 0.95vw, 1.125rem); margin-block: clamp(var(--space-md), 3svh, var(--space-xl)) calc(var(--help) * 3 + var(--space-lg)); }
+  .scene-column img { display: none; }
+  .scene-services ul a { width: fit-content; min-height: 44px; color: color-mix(in srgb, var(--color-on-ink) 54%, var(--color-stage)); }
+  .scene-column a:focus-visible { outline-offset: 2px; }
+  .service-name { margin: 0; padding-block: 0.04em; font-size: var(--name); line-height: 1.22; color: inherit; white-space: nowrap; }
+  .service-name:lang(ar) { padding-block: 0; line-height: 1.34; }
+  .scene-services ul .is-chosen a { color: var(--color-on-ink); }
+  /* All eight help lines share one place under the list. Only the chosen one is inked, so each
+     link still carries its own line for a screen reader. */
+  .service-help { position: absolute; inset-inline: 0; inset-block-start: calc(100% + var(--space-lg)); max-width: 24rem; margin: 0; font-size: var(--help); line-height: 1.5; color: transparent; pointer-events: none; text-wrap: balance; }
+  .is-chosen .service-help { color: var(--color-ink-2); }
+  .scene-services ul :is(a, .service-help) { transition: color 240ms var(--ease-out); }
+
+  .service-shots { position: absolute; inset: 0; isolation: isolate; }
+  /* Each is a whole black panel, so the one underneath never shows round the edges. */
+  .service-shot { position: absolute; inset: 0; background: var(--color-stage); opacity: 0; }
+  .service-shot.is-previous { opacity: 1; }
+  .service-shot.is-chosen { z-index: 1; opacity: 1; }
+  .is-previous ~ .is-chosen, .is-chosen:has(~ .is-previous) { animation: shot-in 240ms linear; }
+  /* Every subject sits on one spot, so going down the list is one light moving over a car. Each
+     picture fills the area, give or take a soft edge, and keeps its own shape. */
+  .service-shot img {
+    --w: calc(max(100cqw, 100cqh * var(--r)) * var(--zoom));
+    --h: calc(var(--w) / var(--r));
+    --spot: 53cqw; --before: 6cqw; --after: 0px;
+    inset: auto; width: var(--w); height: var(--h); max-width: none;
+    left: clamp(100cqw - var(--w) - var(--after), var(--spot) - var(--w) * var(--fx), var(--before));
+    /* A picture drawn smaller than the area may sit a little off it, inside its soft edge. */
+    --gap: max(0px, 100cqh - var(--h));
+    top: clamp(100cqh - var(--h) - var(--gap), 48cqh - var(--h) * var(--fy), var(--gap));
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
+    mask-composite: intersect;
+  }
+  [dir="rtl"] .service-shot img { --spot: 47cqw; --before: 0px; --after: 6cqw; }
+  /* The near edge melts into the rail. */
+  .scene-services .scene-media::after { --away: right; background: linear-gradient(to var(--away), var(--color-stage) 1%, color-mix(in srgb, var(--color-stage) 90%, transparent) 7%, color-mix(in srgb, var(--color-stage) 62%, transparent) 16%, color-mix(in srgb, var(--color-stage) 26%, transparent) 27%, transparent 40%), linear-gradient(to top, var(--color-stage), transparent 14%), linear-gradient(to bottom, color-mix(in srgb, var(--color-stage) 70%, transparent), transparent 11%); }
+  [dir="rtl"] .scene-services .scene-media::after { --away: left; }
+}
+/* The same on a short laptop window: every name keeps its 44px, the air around them gives way. */
+@media (scripting: enabled) and (hover: hover) and (min-width: 40.01rem) and (max-height: 699.98px) and (min-height: 560px) and (orientation: landscape) {
+  .scene.scene-services { min-height: 100svh; }
+  .scene.scene-services .scene-text { padding-block: var(--space-sm); }
+  .scene-services h2 { font-size: 2.25rem; }
+  .scene .scene-column p { display: none; }
+  .scene-column ul { --air: calc((100svh - 560px) * 0.2 + 8px); margin-block: var(--air) calc(var(--help) * 1.5 + var(--air)); }
+  .service-help { inset-block-start: calc(100% + var(--air)); max-width: none; white-space: nowrap; font-size: 1rem; }
+}
+@keyframes shot-in { from { opacity: 0; } }
+
+.scene-warning { justify-content: flex-end; }
+.scene-warning img { object-position: 50% 40%; }
+.scene-warning .scene-media::after { background: linear-gradient(to top, var(--color-stage) 10%, color-mix(in srgb, var(--color-stage) 76%, transparent) 33%, transparent 62%); }
+.scene-warning .scene-text { display: flex; justify-content: space-between; align-items: end; gap: var(--space-xl); padding-block: var(--space-3xl) var(--space-2xl); }
+.scene-warning .scene-text > div { flex: 0 1 24rem; }
+.scene-warning p { margin: 0 0 var(--space-md); }
+.scene-more { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 0.3em; }
+/* Each sign: its dashboard symbol, its name, and the checker's answer under the name. */
+.signs a { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--space-md); align-content: center; min-height: 56px; padding-block: var(--space-2xs); text-decoration: none; }
+.sign-name { grid-column: 2; font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.375rem; line-height: 1.3; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-field-edge); text-underline-offset: 0.3em; }
+.sign-verdict { grid-column: 2; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+.scene-more { margin-block-start: var(--space-sm); font-size: 1rem; }
+
+/* The photograph moves to the end side so no words cross the sunglasses. */
+.scene-keys img { translate: 32% 0; mask-image: linear-gradient(to right, transparent, #000 30%); }
+.scene-keys .scene-media::after { background: linear-gradient(to right, color-mix(in srgb, var(--color-stage) 80%, transparent) 20%, transparent 56%), linear-gradient(to top, var(--color-stage), transparent 18%); }
+.scene-keys :is(h2, p) { max-width: min(25rem, 34vw); }
+
+@media (hover: hover) { .signs a:hover .sign-name { text-decoration-color: currentColor; } }
+
+/* Upright screens: photograph above, words below on black. Same query as UPRIGHT in photos.js. */
+@media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+  .scene { justify-content: flex-start; min-height: max(640px, 100svh); }
+  .scene-media, [dir] .scene-media { position: relative; z-index: -1; inset: auto; flex: 1 0 min(115vw, 56svh); width: 100%; }
+  .scene-media img { object-position: 50% 50%; translate: none; mask-image: none; }
+  .scene-opening img { inset: 0; width: 100%; height: 100%; max-width: 100%; object-position: 50% 0; }
+  .scene .scene-media::after { background: linear-gradient(to top, var(--color-stage), color-mix(in srgb, var(--color-stage) 62%, transparent) 16%, transparent 38%), linear-gradient(to bottom, color-mix(in srgb, var(--color-stage) 65%, transparent), transparent 16%); }
+  .scene .scene-text { flex: none; margin-block-start: calc(var(--space-2xl) * -1); padding-block: 0 var(--space-2xl); }
+  .scene-warning .scene-text { display: block; }
+  .scene-warning p { margin-block: var(--space-md) var(--space-sm); }
+  .scene-keys :is(h2, p) { max-width: 25rem; }
+  .scene p { margin-block-start: var(--space-md); }
+  .scene .btn { margin-block-start: var(--space-lg); }
+  .scene-actions { margin-block-start: var(--space-lg); }
+  /* No picture above the services to lap over. */
+  .scene.scene-services .scene-text { margin-block-start: 0; padding-block-start: var(--space-2xl); }
+}
+@media (max-width: 40rem) {
+  /* Nothing may sit under the call and WhatsApp bar. */
+  .scene .scene-text { padding-block-end: calc(var(--bar-height) + var(--space-xl) + env(safe-area-inset-bottom)); }
+  .scene p { font-size: 1.0625rem; }
+}
+
+/* Enquiry form */
+.booking { padding-block: var(--section-gap-s); }
+.booking-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl) var(--gap-columns); align-items: start; }
+.booking h2 { max-width: 12ch; }
+/* Signs that mean "do not drive" arrive with the checker's own words and a call. */
+.booking-stop { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); padding-block: var(--space-lg); border-block: 1px solid var(--color-rule); }
+.booking-stop strong { display: block; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--text-title); color: var(--verdict-stop); }
+.booking-intro .lead { margin-block-start: var(--space-md); }
+.booking-intro .link { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: var(--space-sm); }
+.booking form, .booking-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); align-content: start; }
+.booking-more summary { display: list-item; width: fit-content; min-height: 44px; padding-block: var(--space-sm); cursor: pointer; font-weight: 600; color: var(--color-ink); }
+.booking-fields { margin-block-start: var(--space-sm); }
+.is-wide { grid-column: 1 / -1; }
+.field { display: grid; gap: var(--space-xs); align-content: start; color: var(--color-ink); }
+.field > span { font-size: 1rem; font-weight: 600; }
+.field small { font-size: 1rem; font-weight: 400; color: var(--color-muted); }
+.field :is(input, select, textarea) { width: 100%; min-height: 52px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-field-edge); border-radius: var(--radius); background: var(--color-paper); font-size: 1rem; line-height: 1.5; }
+[dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: end; }
+.field textarea { resize: vertical; }
+.field ::placeholder { color: var(--color-muted); opacity: 1; }
+.field :is(input, select, textarea):focus-visible { outline: 2px solid var(--color-focus); outline-offset: -1px; }
+.field [aria-invalid="true"] { border-color: var(--color-error); }
+.field strong { font-size: 1rem; font-weight: 400; color: var(--color-error); }
+.booking form > p { font-size: var(--text-sm); color: var(--color-muted); }
+@media (max-width: 64rem) { .booking-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); } }
+@media (max-width: 40rem) { .booking form, .booking-fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* Reviews, only with real data */
+.reviews-score { display: flex; align-items: center; gap: var(--space-lg); }
+.reviews-score strong { font-size: var(--text-display); font-weight: 500; line-height: 1; color: var(--color-ink); }
+.reviews-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); margin-block: var(--space-2xl) var(--space-xl); }
+.reviews-list li { display: grid; gap: var(--space-sm); align-content: start; padding-top: var(--space-md); border-top: 1px solid var(--color-ink); }
+.reviews-list blockquote { color: var(--color-ink); }
+@media (max-width: 64rem) { .reviews-list { grid-template-columns: minmax(0, 1fr); } }
+
+.site-home .reviews { padding-block-end: var(--section-gap-s); }
+/* Form, reviews and footer share the scenes' edge. */
+.site-home :is(.booking, .reviews, .footer) > .container { padding-inline: clamp(var(--gutter), 5.5vw, 88px); }
+/* Past the frame cap, the picture's sides fade into the black around it. */
+@media (min-width: 110.01rem) { .scene-media { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); } }

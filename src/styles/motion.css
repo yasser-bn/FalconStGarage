@@ -1,0 +1,173 @@
+/* Motion. We animate light, never text. Every effect ends in the approved still. */
+
+/* Scenes clip without becoming scroll boxes, so sticky and view timelines work. */
+.scene, .scene-media { overflow: clip; }
+/* Both of the picture's covers share one level, so the fixed shade stays on top. */
+.scene-media::before, .scene-media::after { z-index: 1; }
+
+/* 1. Opening: one pass of light, from the windscreen to the headlamp. */
+.scene-opening .scene-media { background: var(--color-stage); --opening-time: 1.8s; }
+.opening-shade, .opening-beam { position: absolute; pointer-events: none; opacity: 0; visibility: hidden; }
+/* Three pictures wide: clear, then a long soft edge, then dark. It slides off to the right. */
+.opening-shade {
+  inset-block: 0; left: 0; width: 300%;
+  --dark: var(--color-stage);
+  background: linear-gradient(to right, transparent 32%,
+    color-mix(in srgb, var(--dark) 4%, transparent) 35%,
+    color-mix(in srgb, var(--dark) 14%, transparent) 38%,
+    color-mix(in srgb, var(--dark) 31%, transparent) 41%,
+    color-mix(in srgb, var(--dark) 53%, transparent) 44%,
+    color-mix(in srgb, var(--dark) 70%, transparent) 47%,
+    color-mix(in srgb, var(--dark) 80%, transparent) 50%,
+    color-mix(in srgb, var(--dark) 84%, transparent) 55%);
+}
+/* The lamp. Colour dodge lifts the metal and leaves black black. */
+.opening-beam {
+  top: -40%; left: -38%; width: 76%; height: 170%;
+  mix-blend-mode: color-dodge;
+  --lamp: #6c6962;
+  background: radial-gradient(closest-side, var(--lamp),
+    color-mix(in srgb, var(--lamp) 90%, transparent) 15%,
+    color-mix(in srgb, var(--lamp) 68%, transparent) 35%,
+    color-mix(in srgb, var(--lamp) 40%, transparent) 55%,
+    color-mix(in srgb, var(--lamp) 17%, transparent) 74%,
+    color-mix(in srgb, var(--lamp) 4%, transparent) 89%,
+    transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening-shade { animation: shade-off var(--opening-time) cubic-bezier(0.3, 0.25, 0.5, 1) both; }
+  .opening-beam { animation: beam-travel var(--opening-time) cubic-bezier(0.3, 0.25, 0.5, 1) both, beam-light var(--opening-time) linear both; }
+}
+@keyframes shade-off {
+  from { transform: translateX(var(--shade-from, -36%)); opacity: 1; visibility: visible; }
+  99% { visibility: visible; }
+  to { transform: none; opacity: 0; visibility: hidden; }
+}
+/* Just behind the shade's edge, on the side already uncovered. */
+@keyframes beam-travel {
+  from { transform: translateX(0); }
+  to { transform: translateX(151%); }
+}
+@keyframes beam-light {
+  0% { opacity: 0; visibility: visible; }
+  14% { opacity: 0.75; }
+  44% { opacity: 0.8; }
+  66% { opacity: 1; }
+  82% { opacity: 0.6; }
+  99% { visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+/* The phone crop shows more lit metal, so the lamp is gentler there. */
+@media (max-width: 40rem) {
+  .scene-opening .scene-media { --opening-time: 1.6s; }
+  /* The crop starts on lit metal, so the shade starts further over it. */
+  .opening-shade { --shade-from: -52%; }
+  .opening-beam { --lamp: #383631; }
+}
+
+/* 2. Scroll: rest, lights down, lights up. Without timeline support these are plain still sections.
+   A scene rests in its own track, then scrolls away while the light leaves its picture and reaches
+   the next one. Panels never overlap, and both sides of the place where they meet are near-black. */
+.veil, .edge { display: none; position: absolute; pointer-events: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Upright screens, the same query as UPRIGHT in photos.js: each picture only lights up as it arrives. */
+    @media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+      .scene:not(.scene-opening) .scene-media::before {
+        content: ""; position: absolute; inset: 0; background: var(--color-stage); opacity: 0; pointer-events: none;
+        animation: light-up linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
+      }
+    }
+
+    /* Wide screens tall enough for a whole scene. */
+    @media (min-width: 64.01rem) and (min-height: 700px), (min-width: 40.01rem) and (min-height: 700px) and (orientation: landscape) {
+      .track { view-timeline: --track block; }
+      /* Beyond one screen, the height of a track is the time its scene rests. */
+      .track-opening { min-height: 115svh; }
+      .track-found { min-height: 125svh; }
+      .track-services, .track-warning { min-height: 135svh; }
+      .track-keys { min-height: 100svh; }
+      .scene { position: sticky; top: 0; }
+      /* Short laptops: give up air before type. */
+      .scene-text { padding-block: min(var(--space-3xl), 7svh); }
+
+      /* The veil: a picture-wide soft edge, as wide as the opening's, moved across. */
+      .veil { display: block; inset: 0; overflow: clip; }
+      .veil::before { content: ""; position: absolute; inset-block: 0; width: 300%; --dark: var(--color-stage); animation-timeline: --track; animation-timing-function: cubic-bezier(0.35, 0.2, 0.65, 0.8); animation-fill-mode: both; }
+      /* Leaving: dark from the words' side. */
+      .veil-out::before {
+        left: 0; animation-name: lights-down; animation-range: exit 4% exit 56%;
+        background: linear-gradient(to right,
+          color-mix(in srgb, var(--dark) 90%, transparent) 38.5%, color-mix(in srgb, var(--dark) 84%, transparent) 43.5%,
+          color-mix(in srgb, var(--dark) 73%, transparent) 46.5%, color-mix(in srgb, var(--dark) 56%, transparent) 49.5%,
+          color-mix(in srgb, var(--dark) 33%, transparent) 52.5%, color-mix(in srgb, var(--dark) 15%, transparent) 55.5%,
+          color-mix(in srgb, var(--dark) 4%, transparent) 58.5%, transparent 61.5%);
+      }
+      /* Arriving: the dark withdraws from the words' side, done just before the panel lands. */
+      .veil-in::before {
+        left: -200%; animation-name: lights-up; animation-range: entry 40% entry 90%;
+        background: linear-gradient(to right,
+          transparent 38.5%, color-mix(in srgb, var(--dark) 4%, transparent) 41.5%,
+          color-mix(in srgb, var(--dark) 15%, transparent) 44.5%, color-mix(in srgb, var(--dark) 33%, transparent) 47.5%,
+          color-mix(in srgb, var(--dark) 56%, transparent) 50.5%, color-mix(in srgb, var(--dark) 73%, transparent) 53.5%,
+          color-mix(in srgb, var(--dark) 84%, transparent) 56.5%, color-mix(in srgb, var(--dark) 90%, transparent) 61.5%);
+      }
+      /* The dashboard is far darker than the other pictures, so it keeps a little more of itself. */
+      .scene-warning .veil-in { opacity: 0.94; }
+      /* These pictures are not mirrored in Arabic, so their veils are. */
+      [dir="rtl"] :is(.scene-services, .scene-warning) .veil { transform: scaleX(-1); }
+
+      /* Solid stage where two panels meet, only while they are moving. */
+      .edge { display: block; inset-inline: 0; height: min(200px, 24%); opacity: 0; animation-timeline: --track; animation-timing-function: linear; animation-fill-mode: both;
+        background: linear-gradient(to var(--edge-to), var(--color-stage) 44px, color-mix(in srgb, var(--color-stage) 86%, transparent) 30%, color-mix(in srgb, var(--color-stage) 55%, transparent) 55%, color-mix(in srgb, var(--color-stage) 20%, transparent) 78%, transparent); }
+      .edge-top { top: 0; --edge-to: bottom; animation-name: edge-leaves; animation-range: entry 96% entry 100%; }
+      .edge-bottom { bottom: 0; --edge-to: top; animation-name: edge-comes; animation-range: exit 0% exit 5%; }
+
+      .scene:not(.scene-opening) .scene-media img { animation: settle linear both; animation-timeline: --track; animation-range: entry 0% entry 100%; }
+
+      /* The first scene never arrives, and the last one scrolls plainly into the form. */
+      .scene-opening :is(.veil-in, .edge-top), .scene-keys :is(.veil-out, .edge-bottom) { display: none; }
+    }
+  }
+}
+@keyframes light-up { from { opacity: 0.45; } to { opacity: 0; } }
+@keyframes settle { from { scale: 1.03; } to { scale: 1; } }
+@keyframes lights-down { from { transform: translateX(-65%); } to { transform: none; } }
+@keyframes lights-up { from { transform: none; } to { transform: translateX(65%); } }
+@keyframes edge-leaves { from { opacity: 1; } to { opacity: 0; } }
+@keyframes edge-comes { from { opacity: 0; } to { opacity: 1; } }
+
+/* 3. Warning lamps: dim at rest, lit with a soft halo when chosen. */
+.lamp { grid-column: 1; grid-row: 1 / span 2; align-self: center; position: relative; color: var(--color-on-ink); }
+[data-level="stop"] > .lamp { color: var(--lamp-stop); }
+[data-level="soon"] > .lamp { color: var(--lamp-soon); }
+.lamp::before { content: ""; position: absolute; inset: -14px -10px; background: radial-gradient(closest-side, color-mix(in srgb, currentColor 34%, transparent), color-mix(in srgb, currentColor 12%, transparent) 55%, transparent); opacity: 0; transition: opacity 140ms var(--ease-out); }
+.lamp svg { position: relative; width: 100%; height: auto; opacity: 0.55; transition: opacity 140ms var(--ease-out); }
+.signs a:is(:focus-visible, :active) .lamp::before { opacity: 1; }
+.signs a:is(:focus-visible, :active) .lamp svg { opacity: 1; }
+@media (hover: hover) {
+  .signs a:hover .lamp::before { opacity: 1; }
+  .signs a:hover .lamp svg { opacity: 1; }
+}
+/* Key turned: all three light once, then settle. */
+.signs.is-lit .lamp::before { animation: lamp-halo 1.2s var(--ease-out); }
+.signs.is-lit .lamp svg { animation: lamp-test 1.2s var(--ease-out); }
+@keyframes lamp-halo { 14%, 62% { opacity: 1; } }
+@keyframes lamp-test { 14%, 62% { opacity: 1; } }
+
+/* 4. Checker: the verdict lights once when it arrives. A new urgency lights again. */
+.ws-check-result[data-level="stop"] :is(.ws-check-verdict h3, .ws-check-lamps) { animation: verdict-stop 420ms var(--ease-out); }
+.ws-check-result[data-level="soon"] :is(.ws-check-verdict h3, .ws-check-lamps) { animation: verdict-soon 420ms var(--ease-out); }
+.ws-check-result[data-level="plan"] :is(.ws-check-verdict h3, .ws-check-lamps) { animation: verdict-plan 420ms var(--ease-out); }
+@keyframes verdict-stop { from { opacity: 0.2; } }
+@keyframes verdict-soon { from { opacity: 0.2; } }
+@keyframes verdict-plan { from { opacity: 0.2; } }
+
+/* 5. Page change: a short cross-fade. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+}
+
+/* 6. Brass button: light changes softly, press sinks a little. */
+.site-home .btn-primary { transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 160ms var(--ease-out); }
