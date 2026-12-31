@@ -1,0 +1,34 @@
+{
+  "name": "falcon-street-garage",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "doctor": "node scripts/doctor.mjs",
+    "build": "node scripts/doctor.mjs --build && vite build && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify-site.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.43.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@vitejs/plugin-react": "^6.1.0",
+    "oxlint": "^1.79.0",
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6"
+  },
+  "description": "Open-source website for car repair garages, in English and Arabic, with a warning-sign checker and WhatsApp booking.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  }
+}
