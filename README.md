@@ -73,7 +73,7 @@ For any other host that serves the site from a folder, set it yourself: `BASE_PA
 | `npm run doctor` | Checks `site.config.js` |
 | `npm run build` | Builds and prerenders into `dist/` |
 | `npm test` | Unit tests |
-| `npm run verify` | Opens every built page in Chromium and checks for errors, overflow, accessibility, readable openings and broken pictures |
+| `npm run verify` | Opens every built page in Chromium and checks for errors, overflow, accessibility, readable openings and broken pictures. All of it takes about 8 minutes; `npm run verify -- en services` runs one part in one language |
 | `npm run screenshots` | Saves screenshots, README pictures and the social card |
 
 `verify` and `screenshots` need a browser once: `npx playwright install chromium`.
