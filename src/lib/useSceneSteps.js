@@ -120,7 +120,8 @@ export function useSceneSteps(ref) {
         event.preventDefault();
         return;
       }
-      const answer = stepper.wheel(dy, performance.now(), canStep);
+      // When the wheel turned, not when a busy page got round to it: a slow moment is not a pause.
+      const answer = stepper.wheel(dy, event.timeStamp, canStep);
       if (answer === "pass") return;
       event.preventDefault();
       if (answer === "step") move(plan(Math.sign(dy)));

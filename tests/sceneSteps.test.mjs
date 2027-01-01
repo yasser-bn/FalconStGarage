@@ -45,6 +45,23 @@ test("fading momentum never moves on, a new swipe on top of it does", () => {
   assert.equal(stepper.wheel(40, at, yes), "step");
 });
 
+test("momentum that a busy browser delivers in lumps is not a new swipe", () => {
+  const stepper = createStepper();
+  let size = 120;
+  let at = 0;
+  for (; at < 800; at += 20, size *= 0.97) stepper.wheel(size, at, yes);
+  stepper.land(at);
+  // Two events arrive as one: twice the travel after twice the time.
+  for (let lump = 0; lump < 5; lump += 1) {
+    at += 20;
+    assert.equal(stepper.wheel(size, at, yes), "swallow");
+    at += 40;
+    assert.equal(stepper.wheel(size * 2, at, yes), "swallow");
+    size *= 0.9;
+  }
+  assert.equal(stepper.wheel(100, at + 20, yes), "queue");
+});
+
 test("turning back forgets the scene that was waiting", () => {
   const stepper = landed();
   assert.equal(stepper.wheel(120, 1200, yes), "queue");

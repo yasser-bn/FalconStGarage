@@ -40,6 +40,7 @@ export function createStepper() {
   let lastAt = -Infinity;
   let travel = 0; // waiting to reach START_PX or REVERSE_PX
   let lastSize = 0;
+  let usualGap = QUIET_MS; // the shortest time between two events of this gesture
   let same = 0; // equal notches in a row
   let queued = false; // the visitor kept scrolling during the hold
 
@@ -52,9 +53,12 @@ export function createStepper() {
     return "step";
   };
   /** Is somebody still scrolling, or is this only momentum running out? */
-  const pushing = (size, quiet) => {
+  const pushing = (size, gap, quiet) => {
     same = !quiet && size >= NOTCH_PX && size === lastSize ? same + 1 : 1;
-    const surge = size >= START_PX * 2 && size >= lastSize * SURGE;
+    // A busy browser adds up the events it missed: twice the time may bring twice the travel.
+    usualGap = quiet ? QUIET_MS : Math.max(1, Math.min(usualGap, gap));
+    const missed = quiet ? 1 : Math.min(3, gap / usualGap);
+    const surge = size >= START_PX * 2 && size >= lastSize * SURGE * missed;
     lastSize = size;
     return (quiet && size >= START_PX) || surge || same >= NOTCHES;
   };
@@ -64,9 +68,10 @@ export function createStepper() {
   return {
     wheel(dy, now, canStep) {
       const next = Math.sign(dy);
-      const quiet = now - lastAt >= QUIET_MS;
+      const gap = now - lastAt;
+      const quiet = gap >= QUIET_MS;
       lastAt = now;
-      const push = pushing(Math.abs(dy), quiet);
+      const push = pushing(Math.abs(dy), gap, quiet);
       if (mode === "native") {
         if (!quiet && next === direction) return "pass";
         mode = "idle";
